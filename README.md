@@ -17,7 +17,7 @@ To use `comgen` you will need a C++ compiler and 'make' utility installed.
 ## Usage
 With `comgen` installed the following command will display the help page:
 
-    $ **comgen --help**
+    $ comgen --help
     Usage: comgen [Options]
 
       Generates a list commands based on a given directory and command pattern.
@@ -102,13 +102,13 @@ The default start index is 1.
 ## Cloning and Installing
 To clone, install and run this code, execute the following unix/linux commands:
 
-    $ **git clone https://github.com/PhilLockett/comgen.git**
-    $ **cd comgen/**
-    $ **chmod +x fix.sh**
-    $ **./fix.sh**
-    $ **./configure**
-    $ **make**
-    $ **sudo make install**
+    $ git clone https://github.com/PhilLockett/comgen.git
+    $ cd comgen/
+    $ chmod +x fix.sh
+    $ ./fix.sh
+    $ ./configure
+    $ make
+    $ sudo make install
 
 Once installed, `comgen` can be run from any directory.
 
@@ -117,8 +117,8 @@ Sometimes it is more convenient to use a tar file to share software than
 connect to GitHub. The following command will create a tar file called 
 'comgen-1.0.tar.gz' from a cloned copy of the code:
 
-    $ **cd comgen/**
-    $ **make dist**
+    $ cd comgen/
+    $ make dist
 
 ## Installing from tar file
 The install process described in the INSTALL document is generic. For 
@@ -126,20 +126,20 @@ completeness the install process is also described here.
 
 The following command will unpack the tar file.
 
-    $ **tar zxf comgen-1.0.tar.gz**
+    $ tar zxf comgen-1.0.tar.gz
 
 After unpacking, issue the following shell commands:
 
-    $ **cd comgen-1.0/**
-    $ **./configure**
-    $ **make**
-    $ **sudo make install**
+    $ cd comgen-1.0/
+    $ ./configure
+    $ make
+    $ sudo make install
 
 ## Uninstalling and cleaning up
 To uninstall `comgen`, run the following command from the directory used to run
 './configure', 'make' and 'make install':
 
-    $ **sudo make uninstall**
+    $ sudo make uninstall
 
 Once uninstalled, delete the 'comgen' directory and all it's contents (it can easily
 be cloned again).
@@ -148,7 +148,7 @@ be cloned again).
 ### Defaults only
 To check a file:
 
-    $ **comgen**
+    $ comgen
     1 01 % ./.gitignore . .gitignore .gitignore
     2 02 % ./aclocal.m4 . aclocal.m4 aclocal .m4
     3 03 % ./AUTHORS . AUTHORS AUTHORS
@@ -175,7 +175,7 @@ This is a trivial example, but in cases involving hundreds of files it would
 not be. 
 
 The simple solution is:
-    $ **comgen -i './1' -c "magick %F ./2/%S.jpg"**
+    $ comgen -i './1' -c "magick %F ./2/%S.jpg"
     magick ./1/back.png ./2/back.jpg
     magick ./1/front.jpg ./2/front.jpg
     magick ./1/image1.jpg ./2/image1.jpg
@@ -185,11 +185,11 @@ The simple solution is:
 ### Selectively modify files
 Using the above scenario, a more elegant solution may be to use the following 
 2 steps:
-    $ **comgen -i './1' -r '.*\.jpg$' -c "cp %F ./2/%N"**
+    $ comgen -i './1' -r '.*\.jpg$' -c "cp %F ./2/%N"
     cp ./1/front.jpg ./2/front.jpg
     cp ./1/image1.jpg ./2/image1.jpg
 
-    $ **comgen -i './1' -r '.*(\.png$|\.gif$)' -c "magick %F ./2/%S.jpg"**
+    $ comgen -i './1' -r '.*(\.png$|\.gif$)' -c "magick %F ./2/%S.jpg"
     magick ./1/back.png ./2/back.jpg
     magick ./1/image2.png ./2/image2.jpg
     magick ./1/image3.gif ./2/image3.jpg
@@ -197,7 +197,7 @@ Using the above scenario, a more elegant solution may be to use the following
 ### Renaming files
 Using the above scenario, Alternatively the names may needs to be adjusted first:
 
-    $ **comgen -i './1' -c "cp %F ./2/image%2%E"**
+    $ comgen -i './1' -c "cp %F ./2/image%2%E"
     cp ./1/back.png ./2/image01.png
     cp ./1/front.jpg ./2/image02.jpg
     cp ./1/image1.jpg ./2/image03.jpg
