@@ -162,6 +162,7 @@ To check a file:
 ### Modify All files
 In this example we have a subdirectory called "1" that contains the following 
 files:
+
     back.png
     front.jpg
     image1.jpg
@@ -175,6 +176,7 @@ This is a trivial example, but in cases involving hundreds of files it would
 not be. 
 
 The simple solution is:
+
     $ comgen -i './1' -c "magick %F ./2/%S.jpg"
     magick ./1/back.png ./2/back.jpg
     magick ./1/front.jpg ./2/front.jpg
@@ -185,6 +187,7 @@ The simple solution is:
 ### Selectively modify files
 Using the above scenario, a more elegant solution may be to use the following 
 2 steps:
+
     $ comgen -i './1' -r '.*\.jpg$' -c "cp %F ./2/%N"
     cp ./1/front.jpg ./2/front.jpg
     cp ./1/image1.jpg ./2/image1.jpg
