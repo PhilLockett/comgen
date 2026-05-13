@@ -146,7 +146,7 @@ be cloned again).
 
 ## Examples
 ### Defaults only
-To check a file:
+To check the `comgen` command:
 
     $ comgen
     1 01 % ./.gitignore . .gitignore .gitignore
@@ -198,7 +198,7 @@ Using the above scenario, a more elegant solution may be to use the following
     magick ./1/image3.gif ./2/image3.jpg
 
 ### Renaming files
-Using the above scenario, Alternatively the names may needs to be adjusted first:
+Alternatively, again using the above scenario, the files could be renamed:
 
     $ comgen -i './1' -c "cp %F ./2/image%2%E"
     cp ./1/back.png ./2/image01.png
