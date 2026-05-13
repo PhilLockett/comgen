@@ -1,0 +1,193 @@
+//
+
+#include <iostream>
+#include <string>
+#include <string_view>
+#include <cstring>
+#include <list>
+#include <algorithm>
+#include <filesystem>
+// #include <unordered_map>
+#include <set>
+#include <regex>
+
+#include "Configuration.h"
+#include "Utils.h"
+
+
+const std::string DIGITS{"0123456789"};
+namespace fs = std::filesystem;
+
+
+
+///////////////////////////////////////////////////////////////////////////////
+
+std::list<fs::directory_entry> files{};
+
+
+///////////////////////////////////////////////////////////////////////////////
+
+std::string cleanLine(const std::string & line)
+{
+	std::string work{line};
+	TrimLeft(work);
+	TrimRight(work);
+
+	return work;
+}
+
+void trim(std::string & work)
+{
+	TrimLeft(work);
+	TrimRight(work);
+}
+
+
+
+///////////////////////////////////////////////////////////////////////////////
+
+/**
+ * @brief Identify if the directory entry indicates a script file.
+ * 
+ * @param entry in directory.
+ * @return true if the directory entry has a script filename format, false otherwise.
+ */
+bool isScriptFile(const fs::directory_entry & entry)
+{
+    if (!entry.is_regular_file())
+        return false;
+
+    // if (entry.path().extension().string().compare(".png") != 0)
+    //     return false;
+
+   std::regex nameRegex(Configuration::getNameRegex());
+
+   return std::regex_match(entry.path().filename().string(), nameRegex);
+   //    return std::regex_match(entry.path().stem().string(), nameRegex);
+}
+
+void readFiles(void)
+{
+    const auto path(Configuration::getInputPath());
+
+    for (fs::directory_entry const& entry : fs::directory_iterator(path))
+    {
+        if (isScriptFile(entry))
+        {
+            files.emplace_back(entry);
+        }
+    }
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+
+void parseCommand(const fs::directory_entry & entry)
+{
+    bool formatting{};  // format specifier.
+    std::string_view view{Configuration::getCommand()};
+    for (auto ch : view)
+    {
+        if (formatting)
+        {
+            formatting = false;
+            switch (ch)
+            {
+            case '%': std::cout << '%';                     break;
+            case 'F': std::cout << entry.path().string();   break;
+            case 'P': std::cout << entry.path().parent_path().string(); break;
+            case 'N': std::cout << entry.path().filename().string();    break;
+            case 'S': std::cout << entry.path().stem().string();        break;
+            case 'E': std::cout << entry.path().extension().string();   break;
+
+            default: std::cout << "???";
+            }
+        }
+        else if (ch == '%')
+        {
+            formatting = true;
+        }
+        else
+        {
+            std::cout << ch;
+        }
+    }
+    std::cout << "\n";
+}
+
+void processFiles(void)
+{
+    const auto path(Configuration::getInputPath());
+
+    for (const auto & entry : files)
+    {
+        parseCommand(entry);
+        // std::cout << "Current path is:\t" << entry.path() << '\n';
+        // std::cout << "Current root name is:\t" << entry.path().root_name() << '\n';
+        // std::cout << "Current root dir is:\t" << entry.path().root_directory() << '\n';
+        // std::cout << "Current root path is:\t" << entry.path().root_path() << '\n';
+        // std::cout << "Current relative is:\t" << entry.path().relative_path() << '\n';
+        // std::cout << "Current parent path is:\t" << entry.path().parent_path() << '\n';
+        // std::cout << "Current file name is:\t" << entry.path().filename() << '\n';
+        // std::cout << "Current file stem is:\t" << entry.path().stem() << '\n';
+        // std::cout << "Current extension is:\t" << entry.path().extension() << '\n';
+        // std::cout << "\n";
+    }
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+
+/**
+ * @section Process the command line parameters.
+ *
+ */
+
+/**
+ * @brief Process the command line parameters.
+ * 
+ * @param argc command line argument count.
+ * @param argv command line argument vector.
+ * @return int error value or 0 if no errors.
+ */
+int init(int argc, char *argv[])
+{
+    int i = Configuration::instance().initialise(argc, argv);
+    if (i != 0)
+    {
+        return i;
+    }
+
+    if (Configuration::isDebug())
+    {
+        dumpArgs(argc, argv);
+
+        std::cout << "\n" << Configuration::instance() << "\n";
+    }
+
+    if (!Configuration::isValid(true))
+    {
+        return -1;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief System entry point.
+ * 
+ * @param argc command line argument count.
+ * @param argv command line argument vector.
+ * @return int error value or 0 if no errors.
+ */
+int main(int argc, char *argv[])
+{
+    const int i{init(argc, argv)};
+    if (i < 0)      return 1;    // Error.
+    else if (i > 0) return 0;    // No further processing.
+
+    readFiles();
+    processFiles();
+
+	return 0;
+}
