@@ -1,93 +1,124 @@
-# tfc
-`tfc` is a command-line utility Text File Checker and corrector.
+# comgen
+`comgen` is a multi command generator.
 
-**THIS UTILITY CAN BE USED TO OVERWRITE EXISTING FIES.**
+**THIS UTILITY CAN BE USED TO OVERWRITE EXISTING FILES.**
 
 **USE AT OWN RISK.**
 
 ## Overview
-This utility checks text files for consistency in the following areas:
-  * leading whitespace
-  * line endings
-  * identifies presence of UTF-8 or ISO/IEC 8859-1 characters
+`comgen` generates multiple command-line commands that only differ in a file
+name. 
+A directory is specified as the source of the file names. 
+A regular expression can be used to filter out unwanted file names. 
+A command pattern specifies the commands to be generated. 
 
-It can either report on the state of a file or correct inconsistencies
-depending on the options provided.
-It does not change character encodings (UTF-8 or ISO/IEC 8859-1) but the
-summary will identify the presence of either.
-
-To use `tfc` you will need a C++ compiler and 'make' utility installed. 
+To use `comgen` you will need a C++ compiler and 'make' utility installed. 
 
 ## Usage
-With `tfc` installed the following command will display the help page:
+With `comgen` installed the following command will display the help page:
 
-    $ tfc --help
-    Usage: tfc [Options]
-    
-      Analyzes the given file for consistent leading whitespace and line endings.
-      Corrects leading whitespace and line endings as required.
-    
+    $ **comgen --help**
+    Usage: comgen [Options]
+
+      Generates a list commands based on a given directory and command pattern.
+
       Options:
-        -h --help           This help page and nothing else.
-        -v --version        Display version.
+        -h --help             This help page and nothing else.
+        -v --version          Display version.
 
-        -i --input <file>   Input file name.
-        -o --output <file>  Output file name (default: console).
-        -r --replace <file> Replace file with transformed version.
-        -d --dos            DOS style End-Of-line.
-        -u --unix           Unix style End-Of-line.
-        -s --space          Use leading spaces.
-        -t --tab            Use leading tabs.
-        -2                  Set tab size to 2 spaces.
-        -4                  Set tab size to 4 spaces (default).
-        -8                  Set tab size to 8 spaces.
+        -i --input <string>   Input directory containing files.
+        -r --regex <string>   Regular expression for identifying files of interest.
+        -c --command <string> Command pattern using the following format specifiers:
+                                %% - percent sign
+                                %F - file path
+                                %P - parent directory
+                                %N - file name
+                                %S - file stem
+                                %E - file extension
+                                %1 - entry index
+                                %2 - entry index, minimum of 2 digits with leading 0
+                                %3 - entry index, minimum of 3 digits with leading 0
+                                %4 - entry index, minimum of 4 digits with leading 0
+        -s --start <int>      Value to start indexing from.
 
-### Changing the leading whitespace
-The leading whitespace of every line can be changed to either all spaces or
-tabs with the minimum number of spaces to make up the difference. The options
-`-2`, `-4` or `-8` set the tab size in characters. The column offset is
-calculated from the leading whitespace. If a tab is encountered the offset is
-incremented to the next tab stop based on tab size. When a non whitespace
-character is found the column offset is used to create leading whitespace
-padding from tabs and/or spaces. The rest of the line is left unchanged.
+### Input directory
+A directory is specified with the `-i` command (or `--input`) as the source of 
+the file names. 
+The default value is the current directory. 
 
-### Changing the newline characters.
-The trailing new line can be changed to either a dos style carriage return line
-feed or a unix style line feed only even if the file contains a mix of these.
+### Regular expression filter
+A regular expression can be used to file out unwanted file names. 
+The regular expression is specified using the `-r` command (or `--regex`). 
+This is only applied to the file name and not any part of the file path. 
+The default is to allow all files. 
 
-### Summary generation
-If neither a whitespace or newline change is requested a summary is generated
-indicating the total number of lines, the number of lines that start with
-spaces or tabs or both and the number of lines the end with dos or unix
-newlines.
+### Command pattern
+The required commands are specified using the command pattern. 
+The command pattern is specified using the `-c` command (or `--command`). 
+Multiple format specifiers are available to make each generated command 
+specific to a file. 
+The default command pattern exercises multiple format specifiers. 
 
-### File specification
-An input file must be specified. Output is sent to the console unless an output
-file is specified, this includes summary generation. The input file and the 
-output file cannot be the same file. If the input file is to be overwritten
-with the output, use the replace option to specify the file instead of the
-input and output options.
+The format specifiers are:
+
+#### %% - percent sign
+A percentage sign needs to be escaped with "%%".
+
+#### %F - file path
+The full path of the file.
+
+#### %P - parent directory
+The parent directory, matches the input directory.
+
+#### %N - file name
+The file name including extension.
+
+#### %S - file stem
+The file name without extension.
+
+#### %E - file extension
+The file extension including the '.'.
+
+#### %1 - entry index
+The file entry index. 
+This may be useful if files are to be renamed sequentially.
+For example "face%1.png" ignores the actual (.png) file name and creates a new 
+name instead based on the files position in the sequence of file names.
+
+#### %2 - entry index, 2 digits
+Same as above but uses a minimum of 2 digits with leading '0' as needed.
+
+#### %3 - entry index, 3 digits
+Same again but uses a minimum of 3 digits with leading '0's.
+
+#### %4 - entry index, 4 digits
+Same again but uses a minimum of 4 digits with leading '0's.
+
+### Start index
+If necessary the file entry index start point can be changed with `-s` (or 
+`--start`). 
+The default start index is 1. 
 
 ## Cloning and Installing
 To clone, install and run this code, execute the following unix/linux commands:
 
-    $ git clone https://github.com/PhilLockett/tfc.git
-    $ cd tfc/
-    $ chmod +x fix.sh
-    $ ./fix.sh
-    $ ./configure
-    $ make
-    $ sudo make install
+    $ **git clone https://github.com/PhilLockett/comgen.git**
+    $ **cd comgen/**
+    $ **chmod +x fix.sh**
+    $ **./fix.sh**
+    $ **./configure**
+    $ **make**
+    $ **sudo make install**
 
-Once installed, `tfc` can be run from any directory.
+Once installed, `comgen` can be run from any directory.
 
 ## Creating a tar file
 Sometimes it is more convenient to use a tar file to share software than 
 connect to GitHub. The following command will create a tar file called 
-'tfc-1.0.tar.gz' from a cloned copy of the code:
+'comgen-1.0.tar.gz' from a cloned copy of the code:
 
-    $ cd tfc/
-    $ make dist
+    $ **cd comgen/**
+    $ **make dist**
 
 ## Installing from tar file
 The install process described in the INSTALL document is generic. For 
@@ -95,100 +126,86 @@ completeness the install process is also described here.
 
 The following command will unpack the tar file.
 
-    $ tar zxf tfc-1.0.tar.gz
+    $ **tar zxf comgen-1.0.tar.gz**
 
 After unpacking, issue the following shell commands:
 
-    $ cd tfc-1.0/
-    $ ./configure
-    $ make
-    $ sudo make install
+    $ **cd comgen-1.0/**
+    $ **./configure**
+    $ **make**
+    $ **sudo make install**
 
 ## Uninstalling and cleaning up
-To uninstall `tfc`, run the following command from the directory used to run
+To uninstall `comgen`, run the following command from the directory used to run
 './configure', 'make' and 'make install':
 
-    $ sudo make uninstall
+    $ **sudo make uninstall**
 
-Once uninstalled, delete the 'tfc' directory and all it's contents (it can easily
+Once uninstalled, delete the 'comgen' directory and all it's contents (it can easily
 be cloned again).
 
 ## Examples
-### Checking the state of a file
+### Defaults only
 To check a file:
 
-    $ tfc -i tfc.cpp
-    tfc.cpp
-      Total Lines:  75
-    Line beginning:
-      Space only:   55
-      Neither:      20
-    Line ending:
-      Unix:         75
+    $ **comgen**
+    1 01 % ./.gitignore . .gitignore .gitignore
+    2 02 % ./aclocal.m4 . aclocal.m4 aclocal .m4
+    3 03 % ./AUTHORS . AUTHORS AUTHORS
+    .
+    .
+    .
+    17 17 % ./NEWS . NEWS NEWS
+    18 18 % ./README . README README
+    19 19 % ./README.md . README.md README .md
 
-### Generate a new file
-To generate a new file with tabs (with spaces as needed) at the beginning of 
-lines and Dos style line endings.
+### Modify All files
+In this example we have a subdirectory called "1" that contains the following 
+files:
+    back.png
+    front.jpg
+    image1.jpg
+    image2.png
+    image3.gif
 
-    $ tfc -i tfc.cpp -t -d -o tfcdos.cpp
+We have a target subdirectory called "2". 
+We wish to use [ImageMagick](https://imagemagick.org) to convert all image 
+files to the .jpg format. 
+This is a trivial example, but in cases involving hundreds of files it would 
+not be. 
 
-This creates the new file 'tfcdos.cpp':
+The simple solution is:
+    $ **comgen -i './1' -c "magick %F ./2/%S.jpg"**
+    magick ./1/back.png ./2/back.jpg
+    magick ./1/front.jpg ./2/front.jpg
+    magick ./1/image1.jpg ./2/image1.jpg
+    magick ./1/image2.png ./2/image2.jpg
+    magick ./1/image3.gif ./2/image3.jpg
 
-    $ tfc -i tfcdos.cpp
-    tfcdos.cpp
-      Total Lines:  75
-    Line beginning:
-      Space only:   32
-      Tab only:     23
-      Neither:      20
-    Line ending:
-      Dos:          75
+### Selectively modify files
+Using the above scenario, a more elegant solution may be to use the following 
+2 steps:
+    $ **comgen -i './1' -r '.*\.jpg$' -c "cp %F ./2/%N"**
+    cp ./1/front.jpg ./2/front.jpg
+    cp ./1/image1.jpg ./2/image1.jpg
 
-The default tab size is 4 spaces. 
-Every occurrence of 4 spaces is replaced with a tab. 
-Any line that starts with less than 4 spaces will not have the spaces changed.
+    $ **comgen -i './1' -r '.*(\.png$|\.gif$)' -c "magick %F ./2/%S.jpg"**
+    magick ./1/back.png ./2/back.jpg
+    magick ./1/image2.png ./2/image2.jpg
+    magick ./1/image3.gif ./2/image3.jpg
 
-### Attempting to overwrite an existing file
-If the output option specifies an existing file `tfc` will generate an error 
-message and abort:
+### Renaming files
+Using the above scenario, Alternatively the names may needs to be adjusted first:
 
-    $ tfc -i tfc.cpp -8 -t -d -o tfcdos.cpp
+    $ **comgen -i './1' -c "cp %F ./2/image%2%E"**
+    cp ./1/back.png ./2/image01.png
+    cp ./1/front.jpg ./2/image02.jpg
+    cp ./1/image1.jpg ./2/image03.jpg
+    cp ./1/image2.png ./2/image04.png
+    cp ./1/image3.gif ./2/image05.gif
 
-    Warning output file "tfcdos.cpp" will be overwritten.
-
-### Changing the tab size
-The number of spaces to be replaced by tabs can be specified as 2, 4 or 8:
-
-    $ rm tfcdos.cpp
-    $ tfc -i tfc.cpp -8 -t -d -o tfcdos.cpp
-    $ tfc -i tfcdos.cpp
-    tfcdos.cpp
-      Total Lines:  75
-    Line beginning:
-      Space only:   50
-      Tab only:     5
-      Neither:      20
-    Line ending:
-      Dos:          75
-
-Here we delete 'tfcdos.cpp' before we generate it again with tabs the size of 8 
-spaces.
-
-### Overwriting existing files
-Sometimes it is more convenient to overwrite a file with the changes:
-
-    $ tfc -r tfcdos.cpp -t -d
-    $ tfc -i tfcdos.cpp
-    tfcdos.cpp
-      Total Lines:  75
-    Line beginning:
-      Space only:   32
-      Tab only:     23
-      Neither:      20
-    Line ending:
-      Dos:          75
-
-**THIS IS NOT RECOMMENDED UNLESS YOU HAVE A BACK UP AND CAN TRACK THE CHANGES**
+Of course none of these `comgen` examples actually execute these commands. 
+The output must be captured and used in a script file.
 
 ## Points of interest
 This code has the following points of interest:
