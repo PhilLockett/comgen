@@ -43,8 +43,8 @@ class Configuration
 private:
 //- Hide the default constructor and destructor.
     Configuration(void) : 
-        name{"comgem"}, inputPath{"."}, nameRegex{".*"}, command{"%% %F %P %N %S %E"},
-        count{1}, csv{}, delimiter{','},
+        name{"comgem"}, inputPath{"."}, nameRegex{".*"},
+        command{"%1 %2 %% %F %P %N %S %E"}, start{1},
         debug{}
         {  }
     virtual ~Configuration(void) {}
@@ -55,10 +55,7 @@ private:
     std::filesystem::path inputPath;
     std::string nameRegex;
     std::string command;
-
-    size_t count;
-    bool csv;
-    char delimiter;
+    int start;
 
     bool debug;
 
@@ -66,10 +63,7 @@ private:
     void setInputPath(std::string name) { inputPath = name; }
     void setNameRegex(std::string value) { nameRegex = value; }
     void setCommand(std::string value) { command = value; }
-    void setBoxes(std::string count) { count = std::stoi(count); }
-
-    void enableCSV() { csv = true; }
-    void setDivider(std::string div) { delimiter = div[0]; }
+    void setStart(std::string value) { start = std::stoi(value); }
 
     void enableDebug(void) { debug = true; }
 
@@ -92,9 +86,7 @@ public:
     static std::string & getNameRegex(void) { return instance().nameRegex; }
     static std::string & getCommand(void) { return instance().command; }
 
-    static size_t getBoxes(void) { return instance().count; }
-    static bool isCSV(void) { return instance().csv; }
-    static char getDelimiter(void) { return instance().delimiter; }
+    static int getStart(void) { return instance().start; }
 
     static bool isDebug(void) { return instance().debug; }
 

@@ -57,13 +57,9 @@ bool isScriptFile(const fs::directory_entry & entry)
     if (!entry.is_regular_file())
         return false;
 
-    // if (entry.path().extension().string().compare(".png") != 0)
-    //     return false;
-
    std::regex nameRegex(Configuration::getNameRegex());
 
    return std::regex_match(entry.path().filename().string(), nameRegex);
-   //    return std::regex_match(entry.path().stem().string(), nameRegex);
 }
 
 void readFiles(void)
@@ -82,7 +78,7 @@ void readFiles(void)
 
 ///////////////////////////////////////////////////////////////////////////////
 
-void parseCommand(const fs::directory_entry & entry)
+void parseCommand(int i, const fs::directory_entry & entry)
 {
     bool formatting{};  // format specifier.
     std::string_view view{Configuration::getCommand()};
@@ -94,11 +90,17 @@ void parseCommand(const fs::directory_entry & entry)
             switch (ch)
             {
             case '%': std::cout << '%';                     break;
+
             case 'F': std::cout << entry.path().string();   break;
             case 'P': std::cout << entry.path().parent_path().string(); break;
             case 'N': std::cout << entry.path().filename().string();    break;
             case 'S': std::cout << entry.path().stem().string();        break;
             case 'E': std::cout << entry.path().extension().string();   break;
+
+            case '1': std::cout << i;                       break;
+            case '2': std::cout << std::setfill('0') << std::setw(2) << i;  break;
+            case '3': std::cout << std::setfill('0') << std::setw(3) << i;  break;
+            case '4': std::cout << std::setfill('0') << std::setw(4) << i;  break;
 
             default: std::cout << "???";
             }
@@ -117,11 +119,12 @@ void parseCommand(const fs::directory_entry & entry)
 
 void processFiles(void)
 {
+    int i{Configuration::getStart()};
     const auto path(Configuration::getInputPath());
 
     for (const auto & entry : files)
     {
-        parseCommand(entry);
+        parseCommand(i, entry);
         // std::cout << "Current path is:\t" << entry.path() << '\n';
         // std::cout << "Current root name is:\t" << entry.path().root_name() << '\n';
         // std::cout << "Current root dir is:\t" << entry.path().root_directory() << '\n';
@@ -132,6 +135,8 @@ void processFiles(void)
         // std::cout << "Current file stem is:\t" << entry.path().stem() << '\n';
         // std::cout << "Current extension is:\t" << entry.path().extension() << '\n';
         // std::cout << "\n";
+
+        ++i;
     }
 }
 

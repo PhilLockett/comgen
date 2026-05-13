@@ -52,17 +52,21 @@ const Opts::OptsType optList
     { 'h', "help",      NULL,       "This help page and nothing else." },
     { 'v', "version",   NULL,       "Display version." },
     { 0,   NULL,        NULL,       "" },
-    { 'i', "input",     "dir",      "Input directory containing the .png image files." },
-    { 'r', "regex",     "exp",      "Regular expression for identifying files of interest." },
-    { 'c', "command",   "pat",      "Required command pattern utilizing the following format specifiers:" },
+    { 'i', "input",     "string",   "Input directory containing files." },
+    { 'r', "regex",     "string",   "Regular expression for identifying files of interest." },
+    { 'c', "command",   "string",   "Command pattern using the following format specifiers:" },
     { 0,   NULL,        NULL,       "  %% - percent sign" },
     { 0,   NULL,        NULL,       "  %F - file path" },
     { 0,   NULL,        NULL,       "  %P - parent directory" },
     { 0,   NULL,        NULL,       "  %N - file name" },
     { 0,   NULL,        NULL,       "  %S - file stem" },
     { 0,   NULL,        NULL,       "  %E - file extension" },
+    { 0,   NULL,        NULL,       "  %1 - entry index" },
+    { 0,   NULL,        NULL,       "  %2 - entry index, minimum of 2 digits with leading 0" },
+    { 0,   NULL,        NULL,       "  %3 - entry index, minimum of 3 digits with leading 0" },
+    { 0,   NULL,        NULL,       "  %4 - entry index, minimum of 4 digits with leading 0" },
+    { 's', "start",     "int",      "Value to start indexing from." },
 
-    // { 'b', "boxes",     "count",    "Maximum number of containers (sides)." },
     // { 'c', "csv",       NULL,       "Generate output as comma separated variables." },
     // { 'a', "delimiter", "char",     "Character used to separate csv fields." },
     { 'x', NULL,        NULL,       "" },
@@ -80,7 +84,7 @@ int Configuration::help(const std::string & error) const
 {
     std::cout << "Usage: " << name << " [Options]\n";
     std::cout << '\n';
-    std::cout << "  Splits a list of tracks across multiple sides of a given length.\n";
+    std::cout << "  Generates a list commands based on a given directory and command pattern.\n";
     std::cout << '\n';
     std::cout << "  Options:\n";
     std::cout << optSet;
@@ -111,8 +115,6 @@ int Configuration::help(const std::string & error) const
 int Configuration::parseCommandLine(int argc, char *argv[])
 {
     setName(argv[0]);
-    if (argc < 2)
-        return help("valid arguments required.");
 
     optSet.process(argc, argv);
     if (optSet.isErrors())
@@ -128,9 +130,7 @@ int Configuration::parseCommandLine(int argc, char *argv[])
         case 'i': setInputPath(option.getArg()); break;
         case 'r': setNameRegex(option.getArg()); break;
         case 'c': setCommand(option.getArg()); break;
-        // case 'b': setBoxes(option.getArg()); break;
-        // case 'c': enableCSV(); break;
-        // case 'a': setDivider(option.getArg()); break;
+        case 's': setStart(option.getArg()); break;
 
         case 'x': enableDebug(); break;
 
@@ -173,10 +173,10 @@ int Configuration::initialise(int argc, char *argv[])
 void Configuration::display(std::ostream &os) const
 {
     os << "Config is " << std::string{isValid() ? "" : "NOT "} << "valid\n";
-    os << "Input file name:  " << getInputPath() << '\n';
-    os << "Boxes: " << getBoxes() << "\n";
-    if (isCSV())
-        os << "Comma separated value output requested separated by " << getDelimiter() << ".\n";
+    os << "Input path: " << getInputPath() << "\n";
+    os << "Name Regex: \"" << getNameRegex() << "\"\n";
+    os << "getCommand: \"" << getCommand() << "\"\n";
+    os << "Start:      " << getStart() << "\n";
 }
 
 /**
