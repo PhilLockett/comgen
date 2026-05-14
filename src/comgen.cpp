@@ -1,4 +1,27 @@
-//
+/**
+ * @file    comgen.cpp
+ * @author  Phil Lockett <phillockett65@gmail.com>
+ * @version 1.0
+ *
+ * @section LICENSE
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License as
+ * published by the Free Software Foundation; either version 2 of
+ * the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ * General Public License for more details at
+ * https://www.gnu.org/copyleft/gpl.html
+ *
+ * @section DESCRIPTION
+ *
+ * 'comgen' is a command-line utility for generating multiple commands.
+ *
+ * Implementation of 'comgen'.
+ */
 
 #include <iostream>
 #include <string>
@@ -27,32 +50,13 @@ std::list<fs::directory_entry> files{};
 
 ///////////////////////////////////////////////////////////////////////////////
 
-std::string cleanLine(const std::string & line)
-{
-	std::string work{line};
-	TrimLeft(work);
-	TrimRight(work);
-
-	return work;
-}
-
-void trim(std::string & work)
-{
-	TrimLeft(work);
-	TrimRight(work);
-}
-
-
-
-///////////////////////////////////////////////////////////////////////////////
-
 /**
- * @brief Identify if the directory entry indicates a script file.
+ * @brief Identify if the directory entry indicates a target file.
  * 
  * @param entry in directory.
- * @return true if the directory entry has a script filename format, false otherwise.
+ * @return true if the directory entry has a target filename format, false otherwise.
  */
-bool isScriptFile(const fs::directory_entry & entry)
+bool isTargetFile(const fs::directory_entry & entry)
 {
     if (!entry.is_regular_file())
         return false;
@@ -68,7 +72,7 @@ void readFiles(void)
 
     for (fs::directory_entry const& entry : fs::directory_iterator(path))
     {
-        if (isScriptFile(entry))
+        if (isTargetFile(entry))
         {
             files.emplace_back(entry);
         }
@@ -89,7 +93,7 @@ void parseCommand(int i, const fs::directory_entry & entry)
             formatting = false;
             switch (ch)
             {
-            case '%': std::cout << '%';                     break;
+            case '%': std::cout << '%'; break;
 
             case 'F': std::cout << entry.path().string();   break;
             case 'P': std::cout << entry.path().parent_path().string(); break;
@@ -97,7 +101,7 @@ void parseCommand(int i, const fs::directory_entry & entry)
             case 'S': std::cout << entry.path().stem().string();        break;
             case 'E': std::cout << entry.path().extension().string();   break;
 
-            case '1': std::cout << i;                       break;
+            case '1': std::cout << i; break;
             case '2': std::cout << std::setfill('0') << std::setw(2) << i;  break;
             case '3': std::cout << std::setfill('0') << std::setw(3) << i;  break;
             case '4': std::cout << std::setfill('0') << std::setw(4) << i;  break;

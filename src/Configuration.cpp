@@ -18,10 +18,9 @@
  *
  * @section DESCRIPTION
  *
- * 'TrackSort' is a command-line utility for splitting tracks across multiple
- * sides.
+ * 'comgen' is a command-line utility for generating multiple commands.
  *
- * Implementation of the track splitter command line configuration Singleton.
+ * Implementation of the 'comgen' command line configuration Singleton.
  */
 
 #include <future>
